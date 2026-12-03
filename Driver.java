@@ -64,7 +64,7 @@ public class Driver
    public static Territory HAN = new Territory("Hanover", GERMANY, false, 2, new String[]{"Munich", "Ruhr", "Kiel", "Berlin", "Silesia", "Bohemia"});
    public static Territory SIL = new Territory("Silesia", GERMANY, false, 3, new String[]{"Hanover", "Berlin", "Prussia", "Poland", "Galicia", "Bohemia"});
    public static Territory PRU = new Territory("Prussia", GERMANY, false, 3, new String[]{"Silesia", "Berlin", "Poland", "Sea Zone 11"});
-   public static Territory TOG = new Territory("Togoland", GERMANY, false, 1, new String[]{"Gold Coast", "Nigeria", "Sea Zone 23"});
+   public static Territory TOG = new Territory("Togoalnd", GERMANY, false, 1, new String[]{"Gold Coast", "Nigeria", "Sea Zone 23"});
    public static Territory KAM = new Territory("Kamerun", GERMANY, false, 1, new String[]{"Nigeria", "French Equatorial Africa", "Belgian Congo", "Sea Zone 24"});
    public static Territory GEA = new Territory("German East Africa", GERMANY, false, 1, new String[]{"Belgian Congo", "British East Africa", "Portugese East Africa", "Rhodesia", "Sea Zone 26"});
    public static Territory SWA = new Territory("South West Africa", GERMANY, false, 1, new String[]{"Angola", "Union of South Africa", "Sea Zone 24"});
@@ -93,7 +93,7 @@ public class Driver
    public static Territory CAN = new Territory("Canada", UK, false, 4, new String[]{"United States of America", "Sea Zone 2"});
    public static Territory IND = new Territory("India", UK, true, 4, new String[]{"Afghanistan", "Persia", "Sea Zone 29"});
    public static Territory EGY = new Territory("Egypt", UK, false, 2, new String[]{"Anglo-Egyptian Sudan", "Libya", "Trans-Jordan", "Sea Zone 19", "Sea Zone 28"});
-   public static Territory AES = new Territory("Anglo-Egyptian Sudan", UK, false, 1, new String[]{"Egypt", "Empire of Ethiopia", "British East Africa", "Belgian Congo", "French Equatorial Africa", "Sea Zone 28"});
+   public static Territory AES = new Territory("Anglo Egyptian Sudan", UK, false, 1, new String[]{"Egypt", "Empire of Ethiopia", "British East Africa", "Belgian Congo", "French Equatorial Africa", "Sea Zone 28"});
    public static Territory BEA = new Territory("British East Africa", UK, false, 1, new String[]{"Anglo-Egyptian Sudan", "Empire of Ethiopia", "Somaliland", "German East Africa", "Belgian Congo", "Sea Zone 26"});
    public static Territory RHO = new Territory("Rhodesia", UK, false, 1, new String[]{"Union of South Africa", "Angola", "Belgian Congo", "German East Africa", "Portugese East Africa"});
    public static Territory UNI = new Territory("Union of South Africa", UK, false, 1, new String[]{"South West Africa", "Angola", "Rhodesia", "Portugese East Africa", "Sea Zone 25"});
@@ -116,6 +116,8 @@ public class Driver
    public static Territory NAP = new Territory("Naples", ITALY, false, 3, new String[]{"Rome", "Sea Zone 17"});
    public static Territory LIB = new Territory("Libya", ITALY, false, 3, new String[]{"Tunisia", "Egypt", "Sea Zone 17"});
    public static Territory SOM = new Territory("Somaliland", ITALY, false, 3, new String[]{"British East Africa", "Empire of Ethiopia", "Sea Zone 27"});
+   public static Territory SAR = new Territory("Sardinia", ITALY, false, 0, new String[]{"Sea Zone 17"});
+   public static Territory SIC = new Territory("Sicily", ITALY, false, 0, new String[]{"Sea Zone 17"});
       
         // USA
    public static Territory WAS = new Territory("Washington", USA, true, 20, new String[]{"Canada", "Sea Zone 1"});
@@ -139,6 +141,10 @@ public class Driver
    public static Territory RMN = new NeutralTerritory(RUSSIA, false, "Romania", 3, new String[]{"Bulgaria", "Serbia", "Budapest", "Galicia", "Ukraine", "Sevastopol", "Sea Zone 21"});
    public static Territory BUL = new NeutralTerritory(OTTOMAN_EMPIRE, false, "Bulgaria", 3, new String[]{"Constantinople", "Greece", "Serbia", "Romania", "Sea Zone 21"});
    public static Territory ARA = new NeutralTerritory(UK, false, "Arabia", 1, new String[]{"Picardy", "Lorraine", "Alsace", "Ruhr", "Holland", "Sea Zone 27", "Sea Zone 28", "Sea Zone 29"});
+   public static Territory BAL = new NeutralTerritory(NEUTRAL, false, "Balearic Islands", 0, new String[]{"Sea Zone 16"});
+   public static Territory ANG = new NeutralTerritory(NEUTRAL, true, "Angola", 1, new String[]{"Sea Zone 24", "South West Africa", "Union of South Africa", "Rhodesia", "Belgian Congo"});
+   public static Territory BEC = new NeutralTerritory(NEUTRAL, true, "Belgian Congo", 1, new String[]{"Sea Zone 24", "Kamerun", "German East Africa", "Rhodesia", "Angola", "French Equitorial Africa", "Anglo Eygptian Sudan"});
+   public static Territory PEA = new NeutralTerritory(NEUTRAL, true, "Belgian Congo", 1, new String[]{"Sea Zone 26", "Union of South Africa", "German East Africa", "Rhodesia"});
       
       // SEA ZONES
    public static SeaZone SZ1 = new SeaZone(1, new String[]{"Washington", "Sea Zone 2", "Sea Zone 13"});
@@ -446,7 +452,23 @@ public class Driver
                   {
                         // turn string into territory
                      Territory c = getTerritory(nei[j]);
-                     
+                     String[] secondNeighbors = c.getNeighbors(); // for planes
+                     for(int k = 0; k < secondNeighbors.length; k++)
+                     {
+                        Territory z = getTerritory(secondNeighbors[k]);
+                         ArrayList<Army> armies = new ArrayList<Army>();
+                        if(curr.isCentralPower())
+                           armies = c.getCentralPowers();
+                        else
+                           armies = c.getAlliedPowers();    
+                        for(int y = 0; y < armies.size(); y++)
+                        {
+                           if(armies.get(y).getController().equals(curr) && armies.get(y).getFighters() != 0)
+                           {
+                             temp.add(secondNeighbors[k] + ":\n" + armies.get(y).getFighters());
+                           }
+                        }
+                     }
                         // figure out which army list we're looking through
                      ArrayList<Army> armies = new ArrayList<Army>();
                      if(curr.isCentralPower())
@@ -462,6 +484,7 @@ public class Driver
                         }
                      }
                   }
+
                   boolean moving = true;
                   if(temp.size() > 0)
                   {
