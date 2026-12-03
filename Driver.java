@@ -11,7 +11,9 @@ public class Driver
    public static final int CRUISER = 5;
    public static final int SUBMARINE = 6;
    public static final int TRANSPORT = 7;
+   
    public static int phase = -1;
+   public static boolean countryClicked = false;
 
    public static final int[] PRICES = {3, 4, 6, 6, 12, 9, 6, 6};
 
@@ -1453,6 +1455,16 @@ public class Driver
    public static int getPhase()
    {
       return phase;
+   }
+   
+   public static boolean getCountryClicked()
+   {
+      return countryClicked;
+   }
+   
+   public static void setCountryClicked(boolean b)
+   {
+      countryClicked = b;
    }
    
    // GARBAGE COLLECTION
