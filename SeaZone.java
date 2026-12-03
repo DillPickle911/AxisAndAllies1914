@@ -3,35 +3,35 @@ import java.util.ArrayList;
 public class SeaZone extends Territory
 {
    private ArrayList<Fleet> centralPowers, alliedPowers;
-    public SeaZone(int n, String[] nei)
-    {
+   public SeaZone(int n, String[] nei)
+   {
       super("Sea Zone " + n, new Country(), false, 0, nei);
       centralPowers = new ArrayList();
       alliedPowers = new ArrayList();
-    }
+   }
     
-    public SeaZone(String n, String[] nei)
-    {
+   public SeaZone(String n, String[] nei)
+   {
       super(n, new Country(), false, 0, nei);
-    }
+   }
     
-    public SeaZone()
-    {
+   public SeaZone()
+   {
       super("none", new Country(), false, 0, new String[0]);
-    }
+   }
 
-    public ArrayList<Fleet> getAlliedNaval()
-    {
+   public ArrayList<Fleet> getAlliedNaval()
+   {
       return alliedPowers;
-    }
-
-    public ArrayList<Fleet> getCentralNaval()
-    {
+   }
+    
+   public ArrayList<Fleet> getCentralNaval()
+   {
       return centralPowers;
-    }
+   }
 
-    public Fleet getAttackerNaval(Country cur)
-    {
+   public Fleet getAttackerNaval(Country cur)
+   {
       if(cur.isCentralPower())
       {
          for(int i = 0; i < centralPowers.size(); i++)
@@ -49,9 +49,9 @@ public class SeaZone extends Territory
          }
       }
       return null;
-    }
+   }
     
-    @Override
+   @Override
     public void addTroops(Country c, int type, int amt)
    {
       boolean countryFound = false;

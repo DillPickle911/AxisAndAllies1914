@@ -351,7 +351,182 @@ public class PictureExplorer implements MouseMotionListener, ActionListener, Mou
 * Method called when the mouse is clicked
 * @param e the mouse event
 */
-   public void mouseClicked(MouseEvent e){}
+   public void mouseClicked(MouseEvent e)
+   {
+      int phase = Driver.getPhase();
+      // find which pixel was clicked on
+      int x = (int) (e.getX() / zoomFactor + numberBase);
+      int y = (int) (e.getY() / zoomFactor + numberBase);
+      Pixel p = new Pixel(picture,x,y);
+      int r = p.getRed();
+      int g = p.getGreen();
+      int b = p.getBlue();
+      
+      Territory t = new Territory();
+      
+      
+      // based on the color of the pixel, return the territory that was clicked on
+      if(g == 51 && b == 1) // USA
+         t = Driver.getTerritory("Washington"); // only one option
+      else if(g == 178 && b == 49) // UK
+      {
+         if(r == 176)
+            t = Driver.getTerritory("London");
+         else if(r == 177)
+            t = Driver.getTerritory("Yorkshire");
+         else if(r == 178)
+            t = Driver.getTerritory("Wales");
+         else if(r == 179)
+            t = Driver.getTerritory("Scotland");
+         else if(r == 180)
+            t = Driver.getTerritory("Ireland");
+         else if(r == 181)
+            t = Driver.getTerritory("Canada");
+         else if(r == 182)
+            t = Driver.getTerritory("India");
+         else if(r == 183)
+            t = Driver.getTerritory("Egypt");
+         else if(r == 184)
+            t = Driver.getTerritory("Anglo Egyptian Sudan");
+         else if(r == 185)
+            t = Driver.getTerritory("British East Africa");
+         else if(r == 186)
+            t = Driver.getTerritory("Rhodesia");
+         else if(r == 187)
+            t = Driver.getTerritory("Union of South Africa");
+         else if(r == 188)
+            t = Driver.getTerritory("Nigeria");
+         else if(r == 189)
+            t = Driver.getTerritory("Gold Coast");
+      }
+      else if(g == 57 && b == 119) // FRANCE
+      {
+         if(r == 11)
+            t = Driver.getTerritory("Picardy");
+         else if(r == 12)
+            t = Driver.getTerritory("Lorraine");
+         else if(r == 13)
+            t = Driver.getTerritory("Burgundy");
+         else if(r == 14)
+            t = Driver.getTerritory("Paris");
+         else if(r == 15)
+            t = Driver.getTerritory("Brest");
+         else if(r == 16)
+            t = Driver.getTerritory("Bordeaux");
+         else if(r == 17)
+            t = Driver.getTerritory("Marseilles");
+         else if(r == 18)
+            t = Driver.getTerritory("Corsica");
+         else if(r == 19)
+            t = Driver.getTerritory("Tunisia");
+         else if(r == 20)
+            t = Driver.getTerritory("Algeria");
+         else if(r == 21)
+            t = Driver.getTerritory("Morocco");
+         else if(r == 22)
+            t = Driver.getTerritory("French West Africa");
+         else if(r == 23)
+            t = Driver.getTerritory("French Equatorial Africa");
+         else if(r == 24)
+            t = Driver.getTerritory("Madagascar");
+      }
+      else if(g == 72 && b == 0) // ITALY
+      {
+         if(r == 174)
+            t = Driver.getTerritory("Piedmont");
+         else if(r == 175)
+            t = Driver.getTerritory("Venice");
+         else if(r == 176)
+            t = Driver.getTerritory("Tuscany");
+         else if(r == 177)
+            t = Driver.getTerritory("Rome");
+         else if(r == 178)
+            t = Driver.getTerritory("Naples");
+         else if(r == 179)
+            t = Driver.getTerritory("Sardinia");
+         else if(r == 180)
+            t = Driver.getTerritory("Sicily");
+         else if(r == 181)
+            t = Driver.getTerritory("Libya");
+         else if(r == 182)
+            t = Driver.getTerritory("Somaliland");
+      }
+      else if(g == 0 && b == 0) // RUSSIA
+      {
+         if(r == 98)
+            t = Driver.getTerritory("Finland");
+         else if(r == 99)
+            t = Driver.getTerritory("Karelia");
+         else if(r == 100)
+            t = Driver.getTerritory("Livonia");
+         else if(r == 101)
+            t = Driver.getTerritory("Moscow");
+         else if(r == 102)
+            t = Driver.getTerritory("Poland");
+         else if(r == 103)
+            t = Driver.getTerritory("Belarus");
+         else if(r == 104)
+            t = Driver.getTerritory("Tatarstan");
+         else if(r == 105)
+            t = Driver.getTerritory("Ukraine");
+         else if(r == 106)
+            t = Driver.getTerritory("Sevastopol");
+         else if(r == 107)
+            t = Driver.getTerritory("Kazakhstan");
+      }
+      else if(g == 94 && b == 97) // GERMANY
+      {
+         if(r == 92)
+            t = Driver.getTerritory("Kiel");
+         else if(r == 93)
+            t = Driver.getTerritory("Berlin");
+         else if(r == 94)
+            t = Driver.getTerritory("Prussia");
+         else if(r == 95)
+            t = Driver.getTerritory("Ruhr");
+         else if(r == 96)
+            t = Driver.getTerritory("Hanover");
+         else if(r == 97)
+            t = Driver.getTerritory("Silesia");
+         else if(r == 98)
+            t = Driver.getTerritory("Alsace");
+         else if(r == 99)
+            t = Driver.getTerritory("Munich");
+         else if(r == 100)
+            t = Driver.getTerritory("Togoland");
+         else if(r == 101)
+            t = Driver.getTerritory("Kamerun");
+         else if(r == 102)
+            t = Driver.getTerritory("German East Africa");
+         else if(r == 103)
+            t = Driver.getTerritory("South West Africa");
+      }
+      
+      //temp line
+      System.out.println("You clicked on " + t.getName() + "!");
+      //temp line
+      
+      if(phase == 1) // when we're producing units
+      {
+         // do nothing
+      }
+      else if(phase == 2) // movement of units
+      {
+         
+      }
+      else if(phase == 3) // combat
+      {
+         
+      }
+      else if(phase == 4) // production
+      {
+         
+      }
+      else // making ipcs
+      {
+         
+      }
+   }
 
 /**
 * Method called when the mouse button is pushed down
@@ -444,15 +619,5 @@ public class PictureExplorer implements MouseMotionListener, ActionListener, Mou
          enableZoomItems();
          fiveHundred.setEnabled(false);
       }
-   }
-   
-   /**
-* Test Main.  
-*/
-   public static void main( String args[])
-   {
-      //Picture pix = new Picture(); // rg - this doesn't open a picture
-      Picture pix = new Picture("images/board.png"); //- rg this explores the 640x480 in the images directory
-      pix.explore();
    }
 }
