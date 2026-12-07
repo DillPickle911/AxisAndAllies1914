@@ -302,7 +302,7 @@ public class Battle
       }
    }
 
-   public void seaBattle()
+   public boolean seaBattle()
    {
       Scanner input = new Scanner(System.in);
       Fleet attacker;
@@ -321,8 +321,37 @@ public class Battle
       int attackerHits = 0;
       int defenderHits = 0;
       int attackerFleetSize = attacker.getShip(4)+attacker.getShip(5)+attacker.getShip(6)+attacker.getDamagedBattleships();
+      int numAttackSubmerged = 0;
+      ArrayList<Integer> defenderSubmerged = new ArrayList();
       while(defender.size() != 0 && attackerFleetSize > 0)
       {
+         System.out.println("The attacker will now decide if they wish to submerge submarines. Submerging will take the ships out of the combat after this round, but they are vulnerable for one round and will not fire in this round.");
+         System.out.println("You have " + attacker.getShip(6) + " submarines. How many would you like to submerge?");
+         int z = input.nextInt();
+         if(z < 0 || z > attacker.getShip(6))
+            System.out.println("Invalid number of submarines, nice try.");
+         else
+         {
+            numAttackSubmerged += z; 
+            attacker.addTroops(6, -z);
+         }
+
+         System.out.println("The defenders will now make submerging decisions.");
+         for(int i = 0; i < defender.size(); i++)
+         {
+            if(defender.get(i).getShip(6)!= 0)
+            {
+               System.out.println(defender.get(i).getController().getName() + " has " + defender.get(i).getShip(6) + " submarines.");
+               System.out.println("How many do you want to remove?");
+               if(z < 0 || z > defender.get(i).getShip(6))
+                  System.out.println("Invalid number of submarines, nice try.");
+               else
+               {
+                  defenderSubmerged.add(z);
+               }
+            }
+         }
+
          for(int i = 0; i < attacker.getShip(4)+attacker.getDamagedBattleships(); i++)
          {
             int roll = (int)(Math.random()*6+1);
@@ -439,7 +468,13 @@ public class Battle
                }
             }
          }
+         System.out.println("The attacker may now decide whether to retreat or press the attack. Please enter 0 to retreat; any other value will press the attack");
+         int t = input.nextInt();
+         if(t==0)
+            return true;
+         else if(defender.size() == 0 || attackerFleetSize <= 0)
+            return false;
       }
-      
+      return false;
    }
 }
