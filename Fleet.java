@@ -5,7 +5,7 @@ public class Fleet extends Army
 {
    private int numBattleships, numDamagedBattleships, numCruisers, numSubmarines, numTransports, numInfantry, numArtillery, numTanks, numFighters;
 
-   public Fleet(int inf, int art, int pla, int tan, int bat, int cru, int sub, int trans, Country cont, Territory loc)
+   public Fleet(int inf, int art, int pla, int tan, int bat, int cru, int sub, int trans, Country cont, SeaZone loc)
    {
       super(inf, art, pla, tan, cont, loc);
       numBattleships = bat;
@@ -14,7 +14,7 @@ public class Fleet extends Army
       numTransports = trans;
    }
 
-   public Fleet(int bat, int cru, int sub, int trans, Country cont, Territory loc)
+   public Fleet(int bat, int cru, int sub, int trans, Country cont, SeaZone loc)
    {
       super(0,0,0,0, cont, loc);
       numBattleships = bat;
@@ -23,7 +23,7 @@ public class Fleet extends Army
       numTransports = trans;
    }
 
-   public Fleet(Country cont, Territory loc)
+   public Fleet(Country cont, SeaZone loc)
    {
       super(cont, loc);
       numBattleships = 0;

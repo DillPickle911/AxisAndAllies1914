@@ -321,8 +321,10 @@ public class Battle
       int attackerHits = 0;
       int defenderHits = 0;
       int attackerFleetSize = attacker.getShip(4)+attacker.getShip(5)+attacker.getShip(6)+attacker.getDamagedBattleships();
-      int numAttackSubmerged = 0;
-      ArrayList<Integer> defenderSubmerged = new ArrayList();
+      int numAttackSubmergedThisTurn = 0;
+      int numAttackSubmergedPreviousTurns = 0;
+      ArrayList<Fleet> defendersSubmergedThisTurn = new ArrayList();
+      ArrayList<Fleet> defendersSubmergedPreviousTurns = new ArrayList();
       while(defender.size() != 0 && attackerFleetSize > 0)
       {
          System.out.println("The attacker will now decide if they wish to submerge submarines. Submerging will take the ships out of the combat after this round, but they are vulnerable for one round and will not fire in this round.");
@@ -332,8 +334,7 @@ public class Battle
             System.out.println("Invalid number of submarines, nice try.");
          else
          {
-            numAttackSubmerged += z; 
-            attacker.addTroops(6, -z);
+            numAttackSubmergedThisTurn += z; 
          }
 
          System.out.println("The defenders will now make submerging decisions.");
@@ -342,12 +343,13 @@ public class Battle
             if(defender.get(i).getShip(6)!= 0)
             {
                System.out.println(defender.get(i).getController().getName() + " has " + defender.get(i).getShip(6) + " submarines.");
-               System.out.println("How many do you want to remove?");
+               System.out.println("How many do you want to submerge?");
+               z = input.nextInt();
                if(z < 0 || z > defender.get(i).getShip(6))
                   System.out.println("Invalid number of submarines, nice try.");
                else
                {
-                  defenderSubmerged.add(z);
+                  defendersSubmergedThisTurn.add(new Fleet(0, 0, z, 0, defender.get(i).getController(), seaSite));
                }
             }
          }
@@ -370,7 +372,7 @@ public class Battle
             }
          }
       
-         for(int i = 0; i < attacker.getShip(6); i++)
+         for(int i = 0; i < attacker.getShip(6) - numAttackSubmergedThisTurn; i++)
          {
             int roll = (int)(Math.random()*6+1);
             if(roll <= 2)
@@ -396,8 +398,16 @@ public class Battle
                if(roll <= 3)
                   defenderHits++;
             }
-         
-            for(int j = 0; j < defender.get(i).getShip(6); i++)
+            int defenderSubmerged = 0;
+            for(int v = 0; v < defendersSubmergedThisTurn.size(); v++)
+            {
+               if(defender.get(i).getController().equals(defendersSubmergedThisTurn.get(v).getController()))
+               {
+                  defenderSubmerged += defendersSubmergedThisTurn.get(v).getShip(6);
+                  break;
+               }
+            }
+            for(int j = 0; j < defender.get(i).getShip(6) - defenderSubmerged; i++)
             {
                int roll = (int)(Math.random()*6+1);
                if(roll <= 2)
@@ -415,6 +425,7 @@ public class Battle
                attacker.addTroops(7, -defenderHits);
                System.out.println("The attacking fleet has been wiped out.");
                defenderHits = 0;
+               numAttackSubmergedThisTurn = 0; // They were wiped as well in their round of vulnerability, so we set them to this so they aren't added to surviving submerged fleet.
             }
             else
             {
@@ -424,6 +435,20 @@ public class Battle
                int remove = input.nextInt();
                if(remove > attacker.getShip(type))
                   System.out.println("You cannot remove more ships than you have. Please try again.");
+               else if(type == 6 && numAttackSubmergedThisTurn != 0) //In the case they wish to remove some mix of submarines that stayed up and submerged
+               {
+                  System.out.println("Would you like to remove submarines about to submerge or submarines that stayed up? Press 1 to remove submarines staying up and 2 to remove submarines about to submerge");
+                  type = input.nextInt();
+                  System.out.println("How many of that type of submarine would you like to remove?");
+                  remove = input.nextInt();
+
+                  attacker.addTroops(6, -remove);
+                  if(type == 2)
+                  {
+                     numAttackSubmergedThisTurn -= remove;
+                  }
+                  defenderHits -= remove;
+               }
                else
                {
                   if(type == 4)
@@ -449,12 +474,38 @@ public class Battle
             {
                if(nombre.equals(defender.get(i).getController().getName()))
                {
+                  int defenderSubmerged = 0;
+                  int l = -1;
+                  for(int v = 0; v < defendersSubmergedThisTurn.size(); v++)
+                  {
+                     if(defender.get(i).getController().equals(defendersSubmergedThisTurn.get(v).getController()))
+                     {
+                        defenderSubmerged += defendersSubmergedThisTurn.get(v).getShip(6);
+                        l = v;
+                        break;
+                     }
+                  }
+
                   System.out.println("Input 4 to damage battleships, 5 to remove cruisers, and 6 to remove submarines."); 
                   int type = input.nextInt();
                   System.out.println("How many of that ship would you like to remove?");
                   int remove = input.nextInt();
                   if(remove > defender.get(i).getShip(type))
                      System.out.println("You cannot remove more ships than you have. Please try again.");
+                  else if(type == 6 && defenderSubmerged != 0) //In the case they wish to remove some mix of submarines that stayed up and submerged
+                  {
+                     System.out.println("Would you like to remove submarines about to submerge or submarines that stayed up? Press 1 to remove submarines staying up and 2 to remove submarines about to submerge");
+                     type = input.nextInt();
+                     System.out.println("How many of that type of submarine would you like to remove?");
+                     remove = input.nextInt();
+
+                     defender.get(i).addTroops(6, -remove);
+                     if(type == 2)
+                     {  
+                        defendersSubmergedThisTurn.get(l).addTroops(6, -remove);
+                     }
+                     attackerHits -= remove;
+                  }
                   else
                   {
                      
@@ -468,12 +519,45 @@ public class Battle
                }
             }
          }
+         numAttackSubmergedPreviousTurns += numAttackSubmergedThisTurn;
+         numAttackSubmergedThisTurn = 0;
+         for(int i = 0; i < defendersSubmergedThisTurn.size(); i++)
+         {
+            for(int v = 0; v < defendersSubmergedPreviousTurns.size(); v++)
+            {
+               if(defendersSubmergedThisTurn.get(i).getController().equals(defendersSubmergedPreviousTurns.get(v).getController()))
+               {
+                  defendersSubmergedPreviousTurns.get(v).addTroops(6, defendersSubmergedThisTurn.get(i).getShip(6));
+                  defendersSubmergedThisTurn.remove(i);
+               }
+            }
+         }
+         while(defendersSubmergedThisTurn.size() != 0)
+         {
+            defendersSubmergedPreviousTurns.add(defendersSubmergedThisTurn.get(0));
+            defendersSubmergedThisTurn.remove(0);
+         }
+
          System.out.println("The attacker may now decide whether to retreat or press the attack. Please enter 0 to retreat; any other value will press the attack");
          int t = input.nextInt();
          if(t==0)
+         {
+            attacker.add(6, numAttackSubmergedPreviousTurns);
+            for(int i = 0; i < defendersSubmergedPreviousTurns.size(); i++)
+            {
+               defender.addTroops(defendersSubmergedPreviousTurns.get(i).getController(), 6, defendersSubmergedPreviousTurns.get(i).getShip(6));
+            }
             return true;
+         }
          else if(defender.size() == 0 || attackerFleetSize <= 0)
+         {
+            attacker.addTroops(6, numAttackSubmergedPreviousTurns);
+            for(int i = 0; i < defendersSubmergedPreviousTurns.size(); i++)
+            {
+               defender.addTroops(defendersSubmergedPreviousTurns.get(i).getController(), 6, defendersSubmergedPreviousTurns.get(i).getShip(6));
+            }
             return false;
+         }
       }
       return false;
    }
