@@ -542,10 +542,10 @@ public class Battle
          int t = input.nextInt();
          if(t==0)
          {
-            attacker.add(6, numAttackSubmergedPreviousTurns);
+            seaSite.addTroops(current, 6, numAttackSubmergedPreviousTurns);
             for(int i = 0; i < defendersSubmergedPreviousTurns.size(); i++)
             {
-               defender.addTroops(defendersSubmergedPreviousTurns.get(i).getController(), 6, defendersSubmergedPreviousTurns.get(i).getShip(6));
+               seaSite.addTroops(defendersSubmergedPreviousTurns.get(i).getController(), 6, defendersSubmergedPreviousTurns.get(i).getShip(6));
             }
             return true;
          }
@@ -554,7 +554,7 @@ public class Battle
             attacker.addTroops(6, numAttackSubmergedPreviousTurns);
             for(int i = 0; i < defendersSubmergedPreviousTurns.size(); i++)
             {
-               defender.addTroops(defendersSubmergedPreviousTurns.get(i).getController(), 6, defendersSubmergedPreviousTurns.get(i).getShip(6));
+               seaSite.addTroops(defendersSubmergedPreviousTurns.get(i).getController(), 6, defendersSubmergedPreviousTurns.get(i).getShip(6));
             }
             return false;
          }
