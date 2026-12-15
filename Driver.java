@@ -198,6 +198,7 @@ public class Driver
    public static Territory PRDL = new Territory("Production Zone", NEUTRAL, false, 0, new String[]{});
    public static SeaZone PRDS = new SeaZone("Production Zone", new String[]{});
    
+   public static Port[] ports = new Port[]{SZ15P, SZ16P,SZ17P,SZ1P,SZ9P,SZ8P,SZ10P,SZ11P,SZ18P,SZ20AP,SZ21P,SZ12P,SZ6P};
    public static Territory[] board = new Territory[]{VIE, BOH, TYR, TRI, BUD, GAL, 
                                                         FIN, KAR, LIV, POL, BEL, MOS, UKR, TAT, SEV, KAZ, 
                                                         BER, KIE, RUH, ALS, MUN, HAN, SIL, PRU, TOG, KAM, GEA, SWA, 
