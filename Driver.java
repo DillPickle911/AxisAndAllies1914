@@ -180,7 +180,21 @@ public class Driver
    public static SeaZone SZ28 = new SeaZone(28, new String[]{"Trans-Jordan", "Arabia", "Empire of Ethiopia", "Anglo-Egyptian Sudan", "Egypt", "Sea Zone 27", "Sea Zone 19"});
    public static SeaZone SZ29 = new SeaZone(29, new String[]{"Arabia", "Mesopotamia", "Persia", "India", "Sea Zone 27"});
    public static SeaZone SZ30 = new SeaZone(30, new String[]{"Sevastopol", "Persia", "Kazakhstan", "Tatarstan"});
-      
+
+   public static Port SZ15P = new Port(FRANCE, SZ15, BRE);
+   public static Port SZ16P = new Port(FRANCE, SZ16, MAR);
+   public static Port SZ17P = new Port(ITALY, SZ17, ROM);
+   public static Port SZ1P = new Port(USA, SZ1, WAS);
+   public static Port SZ9P = new Port(BRITAIN, SZ9, LON);
+   public static Port SZ8P = new Port(BRITAIN, SZ8, WAL);
+   public static Port SZ10P = new Port(GERMANY, SZ10, KIE);
+   public static Port SZ11P = new Port(GERMANY, SZ11, BER);
+   public static Port SZ18P = new Port(AUSTRIA_HUNGARY, SZ18, TRI);
+   public static Port SZ20AP = new Port(OTTOMAN_EMPIRE, SZ20A, CON);
+   public static Port SZ21P = new Port(RUSSIA, SZ21, SEV);
+   public static Port SZ12P = new Port(RUSSIA, SZ12, KAR);
+   public static Port SZ6P = new Port(RUSSIA, SZ6, KAR);
+   
    public static Territory PRDL = new Territory("Production Zone", NEUTRAL, false, 0, new String[]{});
    public static SeaZone PRDS = new SeaZone("Production Zone", new String[]{});
    

@@ -3,10 +3,10 @@ public class Port{
     private SeaZone associatedSeaZone;
     private Territory associatedTerritory;
 
-    public Port(Country c, Country oC, SeaZone a, Territory aT)
+    public Port(Country c, SeaZone a, Territory aT)
     {
         controller = c;
-        originalController = oC;
+        originalController = c;
 
         associatedSeaZone = a;
         associatedTerritory = aT;
