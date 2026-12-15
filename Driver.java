@@ -185,8 +185,8 @@ public class Driver
    public static Port SZ16P = new Port(FRANCE, SZ16, MAR);
    public static Port SZ17P = new Port(ITALY, SZ17, ROM);
    public static Port SZ1P = new Port(USA, SZ1, WAS);
-   public static Port SZ9P = new Port(BRITAIN, SZ9, LON);
-   public static Port SZ8P = new Port(BRITAIN, SZ8, WAL);
+   public static Port SZ9P = new Port(UK, SZ9, LON);
+   public static Port SZ8P = new Port(UK, SZ8, WAL);
    public static Port SZ10P = new Port(GERMANY, SZ10, KIE);
    public static Port SZ11P = new Port(GERMANY, SZ11, BER);
    public static Port SZ18P = new Port(AUSTRIA_HUNGARY, SZ18, TRI);
@@ -675,7 +675,7 @@ public class Driver
                }
             }
             
-            JOptionPane.showMessageDialog(null, "You may click on a country to view what troops are in it. Click 'Next' when you are ready for the Movement Phase.", "Downtime", JOptionPane.INFORMATION_MESSAGE);
+            JOptionPane.showMessageDialog(null, "You may click on a country to view what troops are in it. Click 'Next' when you are ready for the Combat Phase.", "Downtime", JOptionPane.INFORMATION_MESSAGE);
             continuing = false;
             while(!continuing){}
             
@@ -744,7 +744,7 @@ public class Driver
             }
             newlyContested = new ArrayList(); // resets the list
             
-            JOptionPane.showMessageDialog(null, "You may click on a country to view what troops are in it. Click 'Next' when you are ready for the Movement Phase.", "Downtime", JOptionPane.INFORMATION_MESSAGE);
+            JOptionPane.showMessageDialog(null, "You may click on a country to view what troops are in it. Click 'Next' when you are ready for the Mobilization Phase.", "Downtime", JOptionPane.INFORMATION_MESSAGE);
             continuing = false;
             while(!continuing){}
             
@@ -1049,7 +1049,7 @@ public class Driver
                      PAR.addTroops(curr, ARTILLERY, producedUnits.getArtillery());
                      PAR.addTroops(curr, TANK, producedUnits.getTanks());
                      PAR.addTroops(curr, FIGHTER, producedUnits.getFighters());
-                     System.out.println(producedUnits.getInfantry() + " infantry, " + producedUnits.getArtillery() + " artillery, " + producedUnits.getTanks() + " tanks, and " + producedUnits.getFighters() + " fighters produced in Paris.");
+                     JOptionPane.showMessageDialog(null, producedUnits.getInfantry() + " infantry, " + producedUnits.getArtillery() + " artillery, " + producedUnits.getTanks() + " tanks, and " + producedUnits.getFighters() + " fighters produced in Paris.", "Mobilization Phase", JOptionPane.INFORMATION_MESSAGE);
                   }
                   else
                      System.out.println("You don't control your capital, so your troops will not be produced.");
@@ -1057,84 +1057,58 @@ public class Driver
                // SZ15 or SZ16
                int battleships = -1;
                int cruisers = -1;
-               int submarines = -1;
-               int transports = -1;
+               int submarines = 0;
+               int transports = 0;
                int battleshipsMax = producedShips.getShip(BATTLESHIP);
                int cruisersMax = producedShips.getShip(CRUISER);
                int submarinesMax = producedShips.getShip(SUBMARINE);
                int transportsMax = producedShips.getShip(TRANSPORT);
-               if(SZ15.getController().equals(curr) && !SZ16.getController().equals(curr))
+               
+               while(true)
                {
-                  battleships = battleshipsMax;
-                  cruisers = cruisersMax;
-                  submarines = submarinesMax;
-                  transportsMax = transportsMax;
-               }
-               else if(!SZ15.getController().equals(curr) && SZ16.getController().equals(curr))
-               {
-                  
-               }
-               else
-               {
-                  System.out.println("Choose which troops will be produced in Sea Zone 15, the rest will be produced in Sea Zone 16.");
-                  if(battleshipsMax > 0)
+                  options = new String[]{"Stop", "Battleship (" + battleshipsMax + " left)", "Cruiser (" + cruisersMax + " left)", "Submarine (" + submarinesMax + " left)", "Transport (" + transportsMax + " left)"};
+                  unit = JOptionPane.showOptionDialog(null, "Choose which ships you want to produce in Sea Zone 15, the rest will be produced in Sea Zone 16.", "Mobilization Phase", JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, null, options, options[0]);
+                  if(unit < 0 || unit >= options.length)
+                     continue;
+                  if(unit == 0)
+                     break;
+                  if(unit == 1 && battleshipsMax > 0)
                   {
-                     while(battleships < 0 || battleships > battleshipsMax)
-                     {
-                        System.out.println("How many battleships will be produced in Sea Zone 15? (max " + battleshipsMax + ")");
-                        battleships = input.nextInt();
-                     }
+                     battleships++;
+                     battleshipsMax--;
                   }
-                  if(cruisersMax > 0)
+                  else if(unit == 2 && cruisersMax > 0)
                   {
-                     while(cruisers < 0 || cruisers > cruisersMax)
-                     {
-                        System.out.println("How many cruisers will be produced in Sea Zone 15? (max " + cruisersMax + ")");
-                        cruisers = input.nextInt();
-                     }
+                     cruisers++;
+                     cruisersMax--;
                   }
-                  if(submarinesMax > 0)
+                  else if(unit == 3 && submarinesMax > 0)
                   {
-                     while(submarines < 0 || submarines > submarinesMax)
-                     {
-                        System.out.println("How many submarines will be produced in Sea Zone 15? (max " + submarinesMax + ")");
-                        submarines = input.nextInt();
-                     }
+                     submarines++;
+                     submarinesMax--;
                   }
-                  if(transportsMax > 0)
+                  else if(unit == 4 && transportsMax > 0)
                   {
-                     while(transports < 0 || transports > transportsMax)
-                     {
-                        System.out.println("How many transports will be produced in Sea Zone 15? (max " + transportsMax + ")");
-                        transports = input.nextInt();
-                     }
+                     transports++;
+                     transportsMax--;
+                  }
+                  else
+                  {
+                     JOptionPane.showMessageDialog(null, "You can't assign any more of that ship to Sea Zone 15. Please try again.", "Mobilization Phase", JOptionPane.ERROR_MESSAGE);
                   }
                }
-               if(battleships < 0)
-                  battleships = 0;
-               if(cruisers < 0)
-                  cruisers = 0;
-               if(submarines < 0)
-                  submarines = 0;
-               if(transports < 0)
-                  transports = 0;
-                  
-               if(SZ15.getController().equals(curr))
-               {
-                  SZ15.addTroops(curr, BATTLESHIP, battleships);
-                  SZ15.addTroops(curr, CRUISER, cruisers);
-                  SZ15.addTroops(curr, SUBMARINE, submarines);
-                  SZ15.addTroops(curr, TRANSPORT, transports);
-                  System.out.println(battleships + " battleships, " + cruisers + " cruisers, " + submarines + " submarines, and " + transports + " transports produced in Sea Zone 15.");
-               }
-               if(SZ16.getController().equals(curr))
-               {
-                  SZ16.addTroops(curr, BATTLESHIP, producedShips.getShip(BATTLESHIP) - battleships);
-                  SZ16.addTroops(curr, CRUISER, producedShips.getShip(CRUISER) - cruisers);
-                  SZ16.addTroops(curr, SUBMARINE, producedShips.getShip(SUBMARINE) - submarines);
-                  SZ16.addTroops(curr, TRANSPORT, producedShips.getShip(TRANSPORT) - transports);
-                  System.out.println((producedShips.getShip(BATTLESHIP) - battleships) + " battleships, " + (producedShips.getShip(CRUISER) - cruisers) + " cruisers, " + (producedShips.getShip(SUBMARINE) - submarines) + " submarines, and " + (producedShips.getShip(TRANSPORT) - transports) + " transports produced in Sea Zone 16.");
-               }
+               
+               SZ15.addTroops(curr, BATTLESHIP, battleships);
+               SZ15.addTroops(curr, CRUISER, cruisers);
+               SZ15.addTroops(curr, SUBMARINE, submarines);
+               SZ8.addTroops(curr, TRANSPORT, transports);
+               JOptionPane.showMessageDialog(null, battleships + " battleships, " + cruisers + " cruisers, " + submarines + " submarines, and " + transports + " transports produced in Sea Zone 15.", "Mobilization Phase", JOptionPane.INFORMATION_MESSAGE);
+               
+               SZ16.addTroops(curr, BATTLESHIP, battleshipsMax);
+               SZ16.addTroops(curr, CRUISER, cruisersMax);
+               SZ16.addTroops(curr, SUBMARINE, submarinesMax);
+               SZ16.addTroops(curr, TRANSPORT, transportsMax);
+               JOptionPane.showMessageDialog(null, battleshipsMax + " battleships, " + cruisersMax + " cruisers, " + submarinesMax + " submarines, and " + transportsMax + " transports produced in Sea Zone 16.", "Mobilization Phase", JOptionPane.INFORMATION_MESSAGE);
             }
             if(curr.equals(UK))
             {
@@ -1150,7 +1124,7 @@ public class Driver
                
                while(true)
                {
-                  options = new String[]{"Stop", "Battleship (" + infantryMax + " left)", "Cruiser (" + artilleryMax + " left)", "Submarine (" + tanksMax + " left)", "Transport (" + fightersMax + " left)"};
+                  options = new String[]{"Stop", "Infantry (" + infantryMax + " left)", "Artillery (" + artilleryMax + " left)", "Tank (" + tanksMax + " left)", "Fighter (" + fightersMax + " left)"};
                   unit = JOptionPane.showOptionDialog(null, "Choose which ships you want to produce in London, the rest will be produced in Bombay (India).", "Mobilization Phase", JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, null, options, options[0]);
                   if(unit < 0 || unit >= options.length)
                      continue;
@@ -1182,16 +1156,16 @@ public class Driver
                   }
                }
                
-               LON.addTroops(curr, INFANTRY, battleships);
-               LON.addTroops(curr, ARTILLERY, cruisers);
-               LON.addTroops(curr, TANK, submarines);
-               LON.addTroops(curr, FIGHTER, transports);
-               JOptionPane.showMessageDialog(null, battleships + " infantry, " + artillery + " artillery, " + tanks + " tanks, and " + fighters + " fighers produced in London.", "Mobilization Phase", JOptionPane.INFORMATION_MESSAGE);
+               LON.addTroops(curr, INFANTRY, infantry);
+               LON.addTroops(curr, ARTILLERY, artillery);
+               LON.addTroops(curr, TANK, tanks);
+               LON.addTroops(curr, FIGHTER, fighters);
+               JOptionPane.showMessageDialog(null, infantry + " infantry, " + artillery + " artillery, " + tanks + " tanks, and " + fighters + " fighers produced in London.", "Mobilization Phase", JOptionPane.INFORMATION_MESSAGE);
                
                IND.addTroops(curr, INFANTRY, infantryMax);
-               IND.addTroops(curr, ARTILLERY, cruisersMax);
-               IND.addTroops(curr, TANK, submarinesMax);
-               IND.addTroops(curr, FIGHTER, transportsMax);
+               IND.addTroops(curr, ARTILLERY, artilleryMax);
+               IND.addTroops(curr, TANK, tanksMax);
+               IND.addTroops(curr, FIGHTER, fightersMax);
                JOptionPane.showMessageDialog(null, infantryMax + " infantry, " + artilleryMax + " artillery, " + tanksMax + " tanks, and " + fightersMax + " fighers produced in Bombay (India).", "Mobilization Phase", JOptionPane.INFORMATION_MESSAGE);
                
                // SZ8 or SZ9
@@ -1252,11 +1226,20 @@ public class Driver
             }
             if(curr.equals(OTTOMAN_EMPIRE))
             {
-               CON.addTroops(curr, INFANTRY, producedUnits.getInfantry());
-               CON.addTroops(curr, ARTILLERY, producedUnits.getArtillery());
-               CON.addTroops(curr, TANK, producedUnits.getTanks());
-               CON.addTroops(curr, FIGHTER, producedUnits.getFighters());
-               JOptionPane.showMessageDialog(null, producedUnits.getInfantry() + " infantry, " + producedUnits.getArtillery() + " artillery, " + producedUnits.getTanks() + " tanks, and " + producedUnits.getFighters() + " fighters produced in Constantinople.", "Mobilization Phase", JOptionPane.INFORMATION_MESSAGE);
+               if(!producedUnits.isEmpty())
+               {
+                  if(CON.getController().equals(curr))
+                  {
+                     CON.addTroops(curr, INFANTRY, producedUnits.getInfantry());
+                     CON.addTroops(curr, ARTILLERY, producedUnits.getArtillery());
+                     CON.addTroops(curr, TANK, producedUnits.getTanks());
+                     CON.addTroops(curr, FIGHTER, producedUnits.getFighters());
+                     JOptionPane.showMessageDialog(null, producedUnits.getInfantry() + " infantry, " + producedUnits.getArtillery() + " artillery, " + producedUnits.getTanks() + " tanks, and " + producedUnits.getFighters() + " fighters produced in Constantinople.", "Mobilization Phase", JOptionPane.INFORMATION_MESSAGE);
+                  }
+                  else
+                     System.out.println("You don't control your capital, so your troops will not be produced.");
+               }
+               
                // SZ20 or SZ20A
                int battleships = 0;
                int cruisers = 0;
@@ -1352,7 +1335,7 @@ public class Driver
             producedShips.addTroops(SUBMARINE, -1 * producedShips.getShip(SUBMARINE));
             producedShips.addTroops(TRANSPORT, -1 * producedShips.getShip(TRANSPORT));
             
-            JOptionPane.showMessageDialog(null, "You may click on a country to view what troops are in it. Click 'Next' when you are ready for the Movement Phase.", "Downtime", JOptionPane.INFORMATION_MESSAGE);
+            JOptionPane.showMessageDialog(null, "You may click on a country to view what troops are in it. Click 'Next' when you are ready for the Income Phase.", "Downtime", JOptionPane.INFORMATION_MESSAGE);
             continuing = false;
             while(!continuing){}
             
@@ -1393,7 +1376,7 @@ public class Driver
             break;
          }
          
-         JOptionPane.showMessageDialog(null, "You may click on a country to view what troops are in it. Click 'Next' when you are ready for the Movement Phase.", "Downtime", JOptionPane.INFORMATION_MESSAGE);
+         JOptionPane.showMessageDialog(null, "You may click on a country to view what troops are in it. Click 'Next' when you are ready to end your turn.", "Downtime", JOptionPane.INFORMATION_MESSAGE);
          continuing = false;
          while(!continuing){}
       }
