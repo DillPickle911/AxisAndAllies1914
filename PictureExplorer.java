@@ -361,13 +361,13 @@ public class PictureExplorer implements MouseMotionListener, ActionListener, Mou
       int r = p.getRed();
       int g = p.getGreen();
       int b = p.getBlue();
-      
+            
       Territory t = new Territory();
       
       
       // based on the color of the pixel, return the territory that was clicked on
-      if(g == 51 && b == 1) // USA
-         t = Driver.getTerritory("Washington"); // only one option
+      if(r == 52 && g == 51 && b == 1) // USA (just washington)
+         t = Driver.getTerritory("Washington");
       else if(g == 178 && b == 49) // UK
       {
          if(r == 176)
@@ -501,31 +501,157 @@ public class PictureExplorer implements MouseMotionListener, ActionListener, Mou
          else if(r == 103)
             t = Driver.getTerritory("South West Africa");
       }
+      else if(g == 102 && b == 0) // AUSTRIA-HUNGARY
+      {
+         if(r == 0)
+            t = Driver.getTerritory("Bohemia");
+         else if(r == 1)
+            t = Driver.getTerritory("Galicia");
+         else if(r == 2)
+            t = Driver.getTerritory("Budapest");
+         else if(r == 3)
+            t = Driver.getTerritory("Vienna");
+         else if(r == 4)
+            t = Driver.getTerritory("Tyrolia");
+         else if(r == 5)
+            t = Driver.getTerritory("Trieste");
+      }
+      else if(g == 102 && b == 101) // OTTOMAN EMPIRE
+      {
+         if(r == 0)
+            t = Driver.getTerritory("Constantinople");
+         else if(r == 1)
+            t = Driver.getTerritory("Ankara");
+         else if(r == 2)
+            t = Driver.getTerritory("Smyrna");
+         else if(r == 3)
+            t = Driver.getTerritory("Mesopotamia");
+         else if(r == 4)
+            t = Driver.getTerritory("Syrian Desert");
+         else if(r == 5)
+            t = Driver.getTerritory("Trans-Jordan");
+      }
+      else if(g == 169 && b == 147) // TRUE NEUTRAL
+      {
+         if(r == 179)
+            t = Driver.getTerritory("Norway");
+         else if(r == 180)
+            t = Driver.getTerritory("Sweden");
+         else if(r == 181)
+            t = Driver.getTerritory("Denmark");
+         else if(r == 182)
+            t = Driver.getTerritory("Holland");
+         else if(r == 183)
+            t = Driver.getTerritory("Switzerland");
+         else if(r == 184)
+            t = Driver.getTerritory("Spain");
+         else if(r == 185)
+            t = Driver.getTerritory("Spanish Morocco");
+         else if(r == 186)
+            t = Driver.getTerritory("Balearic Islands");
+         else if(r == 187)
+            t = Driver.getTerritory("Greece");
+         else if(r == 188)
+            t = Driver.getTerritory("Afghanistan");
+         else if(r == 189)
+            t = Driver.getTerritory("Persia");
+         else if(r == 190)
+            t = Driver.getTerritory("Empire of Ethiopia");
+      }
+      else if(g == 201 && b == 101) // ALLIED NEUTRAL
+      {
+         if(r == 224)
+            t = Driver.getTerritory("Portugal");
+         else if(r == 225)
+            t = Driver.getTerritory("Belgium");
+         else if(r == 226)
+            t = Driver.getTerritory("Albania");
+         else if(r == 227)
+            t = Driver.getTerritory("Serbia");
+         else if(r == 228)
+            t = Driver.getTerritory("Romania");
+         else if(r == 229)
+            t = Driver.getTerritory("Arabia");
+         else if(r == 230)
+            t = Driver.getTerritory("Angola");
+         else if(r == 231)
+            t = Driver.getTerritory("Belgian Congo");
+         else if(r == 232)
+            t = Driver.getTerritory("Portugese East Africa");
+      }
+      else if(r == 150 && g == 133 & b == 66) // CENTRAL NEUTRAL (just bulgaria)
+         t = Driver.getTerritory("Bulgaria");
+      else if(g == 155 && b == 190) // SEA ZONE
+      {
+         if(r == 57)
+            t = Driver.getTerritory("Sea Zone 1");
+         else if(r == 58)
+            t = Driver.getTerritory("Sea Zone 2");
+         else if(r == 59)
+            t = Driver.getTerritory("Sea Zone 3");
+         else if(r == 60)
+            t = Driver.getTerritory("Sea Zone 4");
+         else if(r == 61)
+            t = Driver.getTerritory("Sea Zone 5");
+         else if(r == 62)
+            t = Driver.getTerritory("Sea Zone 6");
+         else if(r == 63)
+            t = Driver.getTerritory("Sea Zone 7");
+         else if(r == 64)
+            t = Driver.getTerritory("Sea Zone 8");
+         else if(r == 65)
+            t = Driver.getTerritory("Sea Zone 9");
+         else if(r == 66)
+            t = Driver.getTerritory("Sea Zone 10");
+         else if(r == 67)
+            t = Driver.getTerritory("Sea Zone 11");
+         else if(r == 68)
+            t = Driver.getTerritory("Sea Zone 12");
+         else if(r == 69)
+            t = Driver.getTerritory("Sea Zone 13");
+         else if(r == 70)
+            t = Driver.getTerritory("Sea Zone 14");
+         else if(r == 71)
+            t = Driver.getTerritory("Sea Zone 15");
+         else if(r == 72)
+            t = Driver.getTerritory("Sea Zone 16");
+         else if(r == 73)
+            t = Driver.getTerritory("Sea Zone 17");
+         else if(r == 74)
+            t = Driver.getTerritory("Sea Zone 18");
+         else if(r == 75)
+            t = Driver.getTerritory("Sea Zone 19");
+         else if(r == 76)
+            t = Driver.getTerritory("Sea Zone 20");
+         else if(r == 77)
+            t = Driver.getTerritory("Sea Zone 20A");
+         else if(r == 78)
+            t = Driver.getTerritory("Sea Zone 21");
+         else if(r == 79)
+            t = Driver.getTerritory("Sea Zone 22");
+         else if(r == 80)
+            t = Driver.getTerritory("Sea Zone 23");
+         else if(r == 81)
+            t = Driver.getTerritory("Sea Zone 24");
+         else if(r == 82)
+            t = Driver.getTerritory("Sea Zone 25");
+         else if(r == 83)
+            t = Driver.getTerritory("Sea Zone 26");
+         else if(r == 84)
+            t = Driver.getTerritory("Sea Zone 27");
+         else if(r == 85)
+            t = Driver.getTerritory("Sea Zone 28");
+         else if(r == 86)
+            t = Driver.getTerritory("Sea Zone 29");
+         else if(r == 87)
+            t = Driver.getTerritory("Sea Zone 30");
+      }
       
-      //temp line
-      System.out.println("You clicked on " + t.getName() + "!");
-      //temp line
       
-      if(phase == 1) // when we're producing units
-      {
-         // do nothing
-      }
-      else if(phase == 2) // movement of units
-      {
-         
-      }
-      else if(phase == 3) // combat
-      {
-         
-      }
-      else if(phase == 4) // production
-      {
-         
-      }
-      else // making ipcs
-      {
-         
-      }
+      if(r == 103 && g == 103 & b == 103) // next button
+         Driver.canContinue();
+      else // print the units in the country that was just clicked
+         JOptionPane.showMessageDialog(null, t.toString(), "Territory Info", JOptionPane.INFORMATION_MESSAGE);
    }
 
 /**

@@ -1,5 +1,6 @@
 import java.util.Scanner;
 import java.util.ArrayList;
+import javax.swing.*;
 
 public class Driver
 {
@@ -13,7 +14,8 @@ public class Driver
    public static final int TRANSPORT = 7;
    
    public static int phase = -1;
-   public static boolean countryClicked = false;
+   public static int movementPhase = 0; // 0 = moving from here, 1 = moving to here
+   public static boolean continuing = false;
 
    public static final int[] PRICES = {3, 4, 6, 6, 12, 9, 6, 6};
 
@@ -396,7 +398,7 @@ public class Driver
          for(int i = 0; i < TURN_ORDER.length; i++) // for each player's turn
          {
             curr = TURN_ORDER[i]; // set current player to the next player in the list
-            System.out.println(TURN_START_TEXT[i]); // text for turn start i.e. "It is Austria-Hungary's turn."
+            JOptionPane.showMessageDialog(null, TURN_START_TEXT[i], "Turn Start", JOptionPane.INFORMATION_MESSAGE); // text for turn start i.e. "It is Austria-Hungary's turn."
             
             // phase 1: purchase and repair units
             phase = 1;
@@ -406,222 +408,149 @@ public class Driver
             int unit = -2;
             Army producedUnits = new Army(curr, PRDL);
             Fleet producedShips = new Fleet(curr, PRDS);
+            Object[] options = { "Stop", "Infantry (3)", "Artillery (4)", "Tank (6)", "Fighter (6)", "Battleship (12)", "Cruiser (9)", "Submarine (6)", "Transport (6)" };
             while(curr.getCredits() > 0) // building units
             {    
-               System.out.println("You have " + curr.getCredits() + " IPCs left. What would you like to build? [-1 - stop, 0 - infantry (3 IPCs), 1 - artillery (4 IPCs), 2 - tank (6 IPCs), 3 - fighter (6 IPCs), 4 - battleship (12 IPCs), 5 - cruiser (9 IPCs), 6 - submarine (6 IPCs), 7 - transport (6 IPCs)]");
-               unit = input.nextInt();
-               if(unit < -1 || unit > 7)
+               unit = JOptionPane.showOptionDialog(null, "You have " + curr.getCredits() + " IPCs left. What would you like to build? (each troop has its cost in IPCs next to it)", "Build Phase", JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, null, options, options[0]);
+               if(unit < 0 || unit >= options.length)
                   continue;
-               if(unit == -1)
+               if(unit == 0)
                   break;
-               if(unit < 4) // ground unit
-                  producedUnits.addTroops(unit, 1);
+               unit--; // shifts everything one to the left to fit with pre-existing Army and Fleet structure
+               if(curr.getCredits() < PRICES[unit]) // if we don't have enough money to buy the unit we just clicked
+               {
+                  JOptionPane.showMessageDialog(null, "You do not have enough IPCs for that. Please try again.", "Build Phase", JOptionPane.ERROR_MESSAGE);
+               }
                else
-                  producedShips.addTroops(unit, 1);
-               curr.changeCredits(-1 * PRICES[unit]); // subtracts the price
+               {
+                  if(unit < 4) // ground unit
+                     producedUnits.addTroops(unit, 1);
+                  else
+                     producedShips.addTroops(unit, 1);
+                  curr.changeCredits(-1 * PRICES[unit]); // subtracts the price
+               }
             }
-            input.nextLine();
+            
+            JOptionPane.showMessageDialog(null, "You may click on a country to view what troops are in it. Click 'Next' when you are ready for the Movement Phase.", "Downtime", JOptionPane.INFORMATION_MESSAGE);
+            continuing = false;
+            while(!continuing){} // waits for the user
             
             // phase 2: movement
             phase = 2;
             String end = "";
             Territory loc = new Territory();
+            Territory ploc = new Territory();
             ArrayList<String> moves = new ArrayList();
             ArrayList<Territory> newlyContested = new ArrayList();
             while(true)
             {
                garbageCollection(board); // removes empty armies
                
-               System.out.println("Type the name of the location that you want to move to, or type 'stop' to stop.");
-               end = input.nextLine().toLowerCase();
-               if(end.equals("stop"))
+               loc = new Territory();
+               ploc = new Territory();
+               
+               // set ploc
+               end = JOptionPane.showInputDialog("Type the name of the location that you want to move from, or press Cancel to stop.");
+               if(end == null)
                   break;
-               else
+               end = end.toLowerCase();
+               for(int j = 0; j < board.length; j++)
                {
-                  for(int j = 0; j < board.length; j++)
+                  if(board[j].getName().toLowerCase().equals(end))
                   {
-                     if(board[j].getName().toLowerCase().equals(end))
-                     {
-                        loc = board[j];
-                        break;
-                     }
-                  }
-                  String[] nei = loc.getNeighbors();
-                  ArrayList<String> temp = new ArrayList();
-                  for(int j = 0; j < nei.length; j++)
-                  {
-                        // turn string into territory
-                     Territory c = getTerritory(nei[j]);
-                     String[] secondNeighbors = c.getNeighbors(); // for planes
-                     for(int k = 0; k < secondNeighbors.length; k++)
-                     {
-                        Territory z = getTerritory(secondNeighbors[k]);
-                         ArrayList<Army> armies = new ArrayList<Army>();
-                        if(curr.isCentralPower())
-                           armies = c.getCentralPowers();
-                        else
-                           armies = c.getAlliedPowers();    
-                        for(int y = 0; y < armies.size(); y++)
-                        {
-                           if(armies.get(y).getController().equals(curr) && armies.get(y).getFighters() != 0)
-                           {
-                             temp.add(secondNeighbors[k] + ":\n" + armies.get(y).getFighters());
-                           }
-                        }
-                     }
-                        // figure out which army list we're looking through
-                     ArrayList<Army> armies = new ArrayList<Army>();
-                     if(curr.isCentralPower())
-                        armies = c.getCentralPowers();
-                     else
-                        armies = c.getAlliedPowers();
-                        
-                     for(int k = 0; k < armies.size(); k++)
-                     {
-                        if(armies.get(k).getController().equals(curr))
-                        {
-                           temp.add(nei[j] + ":\n" + armies.get(k));
-                        }
-                     }
-                  }
-
-                  boolean moving = true;
-                  if(temp.size() > 0)
-                  {
-                     System.out.println("Here are the troops you can move into " + loc.getName() + ":");
-                     for(int x = 0; x < temp.size(); x++)
-                        System.out.println(temp.get(x));
-                  }
-                  else
-                  {
-                     System.out.println("None of your troops can reach " + loc.getName() + ".");
-                     moving = false;
-                  }
-                  
-                  while(moving)
-                  {
-                     String start = "";
-                     Territory ploc = new Territory();
-                     while(true)
-                     {
-                        start = "";
-                        System.out.println("Where would you like to move troops into " + loc.getName() + " from? ('stop' to stop)");
-                        start = input.nextLine();
-                        if(start.equals("stop"))
-                           break;
-                     // turn string into territory
-                        ploc = new Territory();
-                        for(int k = 0; k < board.length; k++)
-                        {
-                           if(board[k].getName().toLowerCase().equals(start.toLowerCase()))
-                           {
-                              ploc = board[k];
-                              break;
-                           }
-                        }
-                        if(!ploc.getName().equals("none"))
-                           break;
-                     }
-                     if(start.equals("stop"))
-                        break;
-                  // find out which army object we're looking at
-                     ArrayList<Army> armies = new ArrayList<Army>();
-                     Army theArmy = null;
-                     if(curr.isCentralPower())
-                        armies = ploc.getCentralPowers();
-                     else
-                        armies = ploc.getAlliedPowers();
-                        
-                     for(int k = 0; k < armies.size(); k++)
-                     {
-                        if(armies.get(k).getController().equals(curr))
-                        {
-                           theArmy = armies.get(k);
-                        }
-                     }
-                  
-                  // figure out how many of each unit are moving
-                     int infantry = -1;
-                     int artillery = -1;
-                     int tanks = -1;
-                     int fighters = -1;
-                     
-                     String ans = "some really stupid thing that not even the craziest person would ever type in this program to satisfy this particular prerequisite"; // a hidden gem
-                     boolean furtherInput = true;
-                     while(!ans.equals("y") && !ans.equals("n"))
-                     {
-                        System.out.println("Would you like to move all of your troops in " + ploc.getName() + " to " + loc.getName() + "? (y/n)");
-                        ans = input.nextLine().toLowerCase();
-                     }
-                     if(ans.equals("y"))
-                     {
-                        furtherInput = false;
-                        infantry = theArmy.getInfantry();
-                        artillery = theArmy.getArtillery();
-                        tanks = theArmy.getTanks();
-                        fighters = theArmy.getFighters();
-                     }
-                     if(furtherInput)
-                     {
-                        if(theArmy.getInfantry() > 0)
-                        {
-                           while(infantry < 0 || infantry > theArmy.getInfantry())
-                           {
-                              System.out.println("How many infantry would you like to move? (up to " + theArmy.getInfantry() + ")");
-                              infantry = input.nextInt();
-                           }
-                           if(infantry == theArmy.getInfantry())
-                           {
-                              artillery = theArmy.getArtillery();
-                              tanks = theArmy.getTanks();
-                              fighters = theArmy.getFighters();
-                              System.out.println("Since you have chosen to move all of your infantry in " + ploc.getName() + ", the rest of your troops there will be moved automatically.");
-                           }
-                        }
-                        if(theArmy.getArtillery() > 0)
-                        {
-                           while(artillery < 0 || artillery > theArmy.getArtillery())
-                           {
-                              System.out.println("How many artillery would you like to move? (up to " + theArmy.getArtillery() + ")");
-                              artillery = input.nextInt();
-                           }
-                        }
-                        if(theArmy.getTanks() > 0)
-                        {
-                           while(tanks < 0 || tanks > theArmy.getTanks())
-                           {
-                              System.out.println("How many tanks would you like to move? (up to " + theArmy.getTanks() + ")");
-                              tanks = input.nextInt();
-                           }
-                        }
-                        if(theArmy.getFighters() > 0)
-                        {
-                           while(fighters < 0 || fighters > theArmy.getFighters())
-                           {
-                              System.out.println("How many fighters would you like to move? (up to " + theArmy.getFighters() + ")");
-                              fighters = input.nextInt();
-                           }
-                        }
-                        input.nextLine();
-                        if(infantry < 0)
-                           infantry = 0;
-                        if(artillery < 0)
-                           artillery = 0;
-                        if(tanks < 0)
-                           tanks = 0;
-                        if(fighters < 0)
-                           fighters = 0;
-                     }
-                     
-                     // store move data in moves arrayList
-                     moves.add(ploc.getName() + ", " + loc.getName() + ", " + infantry + ", " + artillery + ", " + tanks + ", " + fighters);
-                     // remove troops from starting location
-                     ploc.addTroops(curr, INFANTRY, -1 * infantry);
-                     ploc.addTroops(curr, ARTILLERY, -1 * artillery);
-                     ploc.addTroops(curr, TANK, -1 * tanks);
-                     ploc.addTroops(curr, FIGHTER, -1 * fighters);
+                     ploc = board[j];
+                     break;
                   }
                }
+               if(ploc.equals(new Territory()))
+                  continue;
+               
+               // set loc
+               end = JOptionPane.showInputDialog("Type the name of the location that you want to move to, or press Cancel to stop.");
+               if(end == null)
+                  break;
+               end = end.toLowerCase();
+               for(int j = 0; j < board.length; j++)
+               {
+                  if(board[j].getName().toLowerCase().equals(end))
+                  {
+                     loc = board[j];
+                     break;
+                  }
+               }
+               if(loc.equals(new Territory()))
+                  continue;
+               // figure out which army list we're looking through
+               ArrayList<Army> armies = new ArrayList<Army>();
+               Army output = null;
+               if(curr.isCentralPower())
+                  armies = ploc.getCentralPowers();
+               else
+                  armies = ploc.getAlliedPowers();
+                  
+               for(int k = 0; k < armies.size(); k++)
+               {
+                  if(armies.get(k).getController().equals(curr))
+                  {
+                     output = armies.get(k);
+                     break;
+                  }
+               }
+               
+               // determine if they are neighbors or second neighbors
+               String[] nei = loc.getNeighbors();
+               String[] nei2 = new String[0];
+               boolean neighbors = false;
+               boolean secondNeighbors = false;
+               for(String s : nei)
+               {
+                  if(s.equals(ploc.getName()))
+                     neighbors = true;
+                  nei2 = Driver.getTerritory(s).getNeighbors();
+                  for(String t : nei2)
+                  {
+                     if(t.equals(ploc.getName()))
+                        secondNeighbors = true;
+                  }
+               }
+               
+               int infantry = 0;
+               int artillery = 0;
+               int tanks = 0;
+               int fighters = 0;
+               
+               if(secondNeighbors)
+               {
+                  JOptionPane.showMessageDialog(null, "You can move the Fighters from this army:\n" + output.toString(), "Movement Phase", JOptionPane.INFORMATION_MESSAGE);
+                  
+               }
+               else
+               {
+                  JOptionPane.showMessageDialog(null, "This is the army you can move:\n" + output.toString(), "Movement Phase", JOptionPane.INFORMATION_MESSAGE);
+                  Army temp = new Army(curr, new Territory());
+                  while(output.getInfantry() > 0 && output.getArtillery() > 0 && output.getTanks() > 0 && output.getFighters() > 0)
+                  {
+                     options = new String[]{"Stop", "Infantry (" + output.getInfantry() + " left)", "Artillery (" + output.getArtillery() + " left)", "Tank (" + output.getTanks() + " left)", "Fighter (" + output.getFighters() + " left)"};
+                     unit = JOptionPane.showOptionDialog(null, "Which troop type would you like to move? ('Stop' to stop)", "Movement Phase", JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, null, options, options[0]);
+                     if(unit < 0 || unit >= options.length)
+                        continue;
+                     if(unit == 0)
+                        break;
+                     output.addTroops(unit, -1);
+                     temp.addTroops(unit, 1);
+                  }
+               }
+               
+               
+               
+                     
+               // store move data in moves arrayList
+               moves.add(ploc.getName() + ", " + loc.getName() + ", " + infantry + ", " + artillery + ", " + tanks + ", " + fighters);
+               // remove troops from starting location
+               ploc.addTroops(curr, INFANTRY, -1 * infantry);
+               ploc.addTroops(curr, ARTILLERY, -1 * artillery);
+               ploc.addTroops(curr, TANK, -1 * tanks);
+               ploc.addTroops(curr, FIGHTER, -1 * fighters);
             }
             
             // for each move the player made this turn, complete the move
@@ -629,7 +558,6 @@ public class Driver
             {
                String[] temp = moves.get(a).split(", "); //ploc, loc, inf, art, tank, fig
                // turn string into territory
-               Territory ploc = new Territory();
                for(int k = 0; k < board.length; k++)
                {
                   if(board[k].getName().toLowerCase().equals(temp[0].toLowerCase()))
@@ -732,6 +660,10 @@ public class Driver
                }
             }
             
+            JOptionPane.showMessageDialog(null, "You may click on a country to view what troops are in it. Click 'Next' when you are ready for the Movement Phase.", "Downtime", JOptionPane.INFORMATION_MESSAGE);
+            continuing = false;
+            while(!continuing){}
+            
             // phase 3: conduct combat
             phase = 3;
             // for each territory on the board
@@ -796,6 +728,10 @@ public class Driver
                }
             }
             newlyContested = new ArrayList(); // resets the list
+            
+            JOptionPane.showMessageDialog(null, "You may click on a country to view what troops are in it. Click 'Next' when you are ready for the Movement Phase.", "Downtime", JOptionPane.INFORMATION_MESSAGE);
+            continuing = false;
+            while(!continuing){}
             
             // phase 4: mobilize new units
             phase = 4;
@@ -1188,145 +1124,116 @@ public class Driver
             if(curr.equals(UK))
             {
                // LON or IND
-               int inf = -1;
-               int art = -1;
-               int tank = -1;
-               int fig = -1;
-               if(LON.getController().equals(curr) && !IND.getController().equals(curr))
+               int infantry = -1;
+               int artillery = -1;
+               int tanks = 0;
+               int fighters = 0;
+               int infantryMax = producedUnits.getInfantry();
+               int artilleryMax = producedUnits.getArtillery();
+               int tanksMax = producedUnits.getTanks();
+               int fightersMax = producedUnits.getFighters();
+               
+               while(true)
                {
-                  inf = producedUnits.getInfantry();
-                  art = producedUnits.getArtillery();
-                  tank = producedUnits.getTanks();
-                  fig = producedUnits.getFighters();
-               }
-               else if(!LON.getController().equals(curr) && IND.getController().equals(curr))
-               {
-                  inf = 0;
-                  art = 0;
-                  tank = 0;
-                  fig = 0;
-               }
-               else
-               {
-                  System.out.println("Choose which troops will be produced in London, the rest will be produced in Bombay (India).");
-                  while(inf < 0 || inf > producedUnits.getInfantry())
+                  options = new String[]{"Stop", "Battleship (" + infantryMax + " left)", "Cruiser (" + artilleryMax + " left)", "Submarine (" + tanksMax + " left)", "Transport (" + fightersMax + " left)"};
+                  unit = JOptionPane.showOptionDialog(null, "Choose which ships you want to produce in London, the rest will be produced in Bombay (India).", "Mobilization Phase", JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, null, options, options[0]);
+                  if(unit < 0 || unit >= options.length)
+                     continue;
+                  if(unit == 0)
+                     break;
+                  if(unit == 1 && infantryMax > 0)
                   {
-                     System.out.println("How many infantry will be produced in London? (max " + producedUnits.getInfantry() + ")");
-                     inf = input.nextInt();
+                     infantry++;
+                     infantryMax--;
                   }
-                  while(art < 0 || art > producedUnits.getArtillery())
+                  else if(unit == 2 && artilleryMax > 0)
                   {
-                     System.out.println("How many artillery will be produced in London? (max " + producedUnits.getArtillery() + ")");
-                     art = input.nextInt();
+                     artillery++;
+                     artilleryMax--;
                   }
-                  while(tank < 0 || tank > producedUnits.getTanks())
+                  else if(unit == 3 && tanksMax > 0)
                   {
-                     System.out.println("How many tanks will be produced in London? (max " + producedUnits.getTanks() + ")");
-                     tank = input.nextInt();
+                     tanks++;
+                     tanksMax--;
                   }
-                  while(fig < 0 || fig > producedUnits.getFighters())
+                  else if(unit == 4 && fightersMax > 0)
                   {
-                     System.out.println("How many fighters will be produced in London? (max " + producedUnits.getFighters() + ")");
-                     fig = input.nextInt();
+                     fighters++;
+                     fightersMax--;
+                  }
+                  else
+                  {
+                     JOptionPane.showMessageDialog(null, "You can't assign any more of that troop to London. Please try again.", "Mobilization Phase", JOptionPane.ERROR_MESSAGE);
                   }
                }
-               if(LON.getController().equals(curr))
-               {
-                  LON.addTroops(curr, INFANTRY, inf);
-                  LON.addTroops(curr, ARTILLERY, art);
-                  LON.addTroops(curr, TANK, tank);
-                  LON.addTroops(curr, FIGHTER, fig);
-                  System.out.println(inf + " infantry, " + art + " artillery, " + tank + " tanks, and " + fig + " fighters produced in London.");
-               }
-               if(IND.getController().equals(curr))
-               {
-                  IND.addTroops(curr, INFANTRY, producedUnits.getInfantry() - inf);
-                  IND.addTroops(curr, ARTILLERY, producedUnits.getArtillery() - art);
-                  IND.addTroops(curr, TANK, producedUnits.getTanks() - tank);
-                  IND.addTroops(curr, FIGHTER, producedUnits.getFighters() - fig);
-                  System.out.println((producedUnits.getInfantry() - inf) + " infantry, " + (producedUnits.getArtillery() - art) + " artillery, " + (producedUnits.getTanks() - tank) + " tanks, and " + (producedUnits.getFighters() - fig) + " fighters produced in Bombay (India).");
-               }
+               
+               LON.addTroops(curr, INFANTRY, battleships);
+               LON.addTroops(curr, ARTILLERY, cruisers);
+               LON.addTroops(curr, TANK, submarines);
+               LON.addTroops(curr, FIGHTER, transports);
+               JOptionPane.showMessageDialog(null, battleships + " infantry, " + artillery + " artillery, " + tanks + " tanks, and " + fighters + " fighers produced in London.", "Mobilization Phase", JOptionPane.INFORMATION_MESSAGE);
+               
+               IND.addTroops(curr, INFANTRY, infantryMax);
+               IND.addTroops(curr, ARTILLERY, cruisersMax);
+               IND.addTroops(curr, TANK, submarinesMax);
+               IND.addTroops(curr, FIGHTER, transportsMax);
+               JOptionPane.showMessageDialog(null, infantryMax + " infantry, " + artilleryMax + " artillery, " + tanksMax + " tanks, and " + fightersMax + " fighers produced in Bombay (India).", "Mobilization Phase", JOptionPane.INFORMATION_MESSAGE);
+               
                // SZ8 or SZ9
                int battleships = -1;
                int cruisers = -1;
-               int submarines = -1;
-               int transports = -1;
+               int submarines = 0;
+               int transports = 0;
                int battleshipsMax = producedShips.getShip(BATTLESHIP);
                int cruisersMax = producedShips.getShip(CRUISER);
                int submarinesMax = producedShips.getShip(SUBMARINE);
                int transportsMax = producedShips.getShip(TRANSPORT);
-               if(SZ8.getController().equals(curr) && !SZ9.getController().equals(curr))
-               {
-                  battleships = battleshipsMax;
-                  cruisers = cruisersMax;
-                  submarines = submarinesMax;
-                  transportsMax = transportsMax;
-               }
-               else if(!SZ8.getController().equals(curr) && SZ9.getController().equals(curr))
-               {
-                  
-               }
-               else
-               {
-                  System.out.println("Choose which troops will be produced in Sea Zone 8, the rest will be produced in Sea Zone 9.");
-                  if(battleshipsMax > 0)
-                  {
-                     while(battleships < 0 || battleships > battleshipsMax)
-                     {
-                        System.out.println("How many battleships will be produced in Sea Zone 8? (max " + battleshipsMax + ")");
-                        battleships = input.nextInt();
-                     }
-                  }
-                  if(cruisersMax > 0)
-                  {
-                     while(cruisers < 0 || cruisers > cruisersMax)
-                     {
-                        System.out.println("How many cruisers will be produced in Sea Zone 8? (max " + cruisersMax + ")");
-                        cruisers = input.nextInt();
-                     }
-                  }
-                  if(submarinesMax > 0)
-                  {
-                     while(submarines < 0 || submarines > submarinesMax)
-                     {
-                        System.out.println("How many submarines will be produced in Sea Zone 8? (max " + submarinesMax + ")");
-                        submarines = input.nextInt();
-                     }
-                  }
-                  if(transportsMax > 0)
-                  {
-                     while(transports < 0 || transports > transportsMax)
-                     {
-                        System.out.println("How many transports will be produced in Sea Zone 8? (max " + transportsMax + ")");
-                        transports = input.nextInt();
-                     }
-                  }
-               }
-               if(battleships < 0)
-                  battleships = 0;
-               if(cruisers < 0)
-                  cruisers = 0;
-               if(submarines < 0)
-                  submarines = 0;
-               if(transports < 0)
-                  transports = 0;
                
-               if(SZ8.getController().equals(curr))
+               while(true)
                {
-                  SZ8.addTroops(curr, BATTLESHIP, battleships);
-                  SZ8.addTroops(curr, CRUISER, cruisers);
-                  SZ8.addTroops(curr, SUBMARINE, submarines);
-                  SZ8.addTroops(curr, TRANSPORT, transports);
-                  System.out.println(battleships + " battleships, " + cruisers + " cruisers, " + submarines + " submarines, and " + transports + " transports produced in Sea Zone 8.");
+                  options = new String[]{"Stop", "Battleship (" + battleshipsMax + " left)", "Cruiser (" + cruisersMax + " left)", "Submarine (" + submarinesMax + " left)", "Transport (" + transportsMax + " left)"};
+                  unit = JOptionPane.showOptionDialog(null, "Choose which ships you want to produce in Sea Zone 8, the rest will be produced in Sea Zone 9.", "Mobilization Phase", JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, null, options, options[0]);
+                  if(unit < 0 || unit >= options.length)
+                     continue;
+                  if(unit == 0)
+                     break;
+                  if(unit == 1 && battleshipsMax > 0)
+                  {
+                     battleships++;
+                     battleshipsMax--;
+                  }
+                  else if(unit == 2 && cruisersMax > 0)
+                  {
+                     cruisers++;
+                     cruisersMax--;
+                  }
+                  else if(unit == 3 && submarinesMax > 0)
+                  {
+                     submarines++;
+                     submarinesMax--;
+                  }
+                  else if(unit == 4 && transportsMax > 0)
+                  {
+                     transports++;
+                     transportsMax--;
+                  }
+                  else
+                  {
+                     JOptionPane.showMessageDialog(null, "You can't assign any more of that ship to Sea Zone 8. Please try again.", "Mobilization Phase", JOptionPane.ERROR_MESSAGE);
+                  }
                }
-               if(SZ9.getController().equals(curr))
-               {
-                  SZ9.addTroops(curr, BATTLESHIP, producedShips.getShip(BATTLESHIP) - battleships);
-                  SZ9.addTroops(curr, CRUISER, producedShips.getShip(CRUISER) - cruisers);
-                  SZ9.addTroops(curr, SUBMARINE, producedShips.getShip(SUBMARINE) - submarines);
-                  SZ9.addTroops(curr, TRANSPORT, producedShips.getShip(TRANSPORT) - transports);
-                  System.out.println((producedShips.getShip(BATTLESHIP) - battleships) + " battleships, " + (producedShips.getShip(CRUISER) - cruisers) + " cruisers, " + (producedShips.getShip(SUBMARINE) - submarines) + " submarines, and " + (producedShips.getShip(TRANSPORT) - transports) + " transports produced in Sea Zone 9.");
-               }
+               
+               SZ8.addTroops(curr, BATTLESHIP, battleships);
+               SZ8.addTroops(curr, CRUISER, cruisers);
+               SZ8.addTroops(curr, SUBMARINE, submarines);
+               SZ8.addTroops(curr, TRANSPORT, transports);
+               JOptionPane.showMessageDialog(null, battleships + " battleships, " + cruisers + " cruisers, " + submarines + " submarines, and " + transports + " transports produced in Sea Zone 8.", "Mobilization Phase", JOptionPane.INFORMATION_MESSAGE);
+               
+               SZ9.addTroops(curr, BATTLESHIP, battleshipsMax);
+               SZ9.addTroops(curr, CRUISER, cruisersMax);
+               SZ9.addTroops(curr, SUBMARINE, submarinesMax);
+               SZ9.addTroops(curr, TRANSPORT, transportsMax);
+               JOptionPane.showMessageDialog(null, battleshipsMax + " battleships, " + cruisersMax + " cruisers, " + submarinesMax + " submarines, and " + transportsMax + " transports produced in Sea Zone 9.", "Mobilization Phase", JOptionPane.INFORMATION_MESSAGE);
             }
             if(curr.equals(OTTOMAN_EMPIRE))
             {
@@ -1334,68 +1241,62 @@ public class Driver
                CON.addTroops(curr, ARTILLERY, producedUnits.getArtillery());
                CON.addTroops(curr, TANK, producedUnits.getTanks());
                CON.addTroops(curr, FIGHTER, producedUnits.getFighters());
-               System.out.println(producedUnits.getInfantry() + " infantry, " + producedUnits.getArtillery() + " artillery, " + producedUnits.getTanks() + " tanks, and " + producedUnits.getFighters() + " fighters produced in Constantinople.");
+               JOptionPane.showMessageDialog(null, producedUnits.getInfantry() + " infantry, " + producedUnits.getArtillery() + " artillery, " + producedUnits.getTanks() + " tanks, and " + producedUnits.getFighters() + " fighters produced in Constantinople.", "Mobilization Phase", JOptionPane.INFORMATION_MESSAGE);
                // SZ20 or SZ20A
-               int battleships = -1;
-               int cruisers = -1;
-               int submarines = -1;
-               int transports = -1;
-               System.out.println("Choose which troops will be produced in Sea Zone 20, the rest will be produced in Sea Zone 20A.");
+               int battleships = 0;
+               int cruisers = 0;
+               int submarines = 0;
+               int transports = 0;
                int battleshipsMax = producedShips.getShip(BATTLESHIP);
                int cruisersMax = producedShips.getShip(CRUISER);
                int submarinesMax = producedShips.getShip(SUBMARINE);
                int transportsMax = producedShips.getShip(TRANSPORT);
-               if(battleshipsMax > 0)
-               {
-                  while(battleships < 0 || battleships > battleshipsMax)
-                  {
-                     System.out.println("How many battleships will be produced in Sea Zone 20? (max " + battleshipsMax + ")");
-                     battleships = input.nextInt();
-                  }
-               }
-               if(cruisersMax > 0)
-               {
-                  while(cruisers < 0 || cruisers > cruisersMax)
-                  {
-                     System.out.println("How many cruisers will be produced in Sea Zone 20? (max " + cruisersMax + ")");
-                     cruisers = input.nextInt();
-                  }
-               }
-               if(submarinesMax > 0)
-               {
-                  while(submarines < 0 || submarines > submarinesMax)
-                  {
-                     System.out.println("How many submarines will be produced in Sea Zone 20? (max " + submarinesMax + ")");
-                     submarines = input.nextInt();
-                  }
-               }
-               if(transportsMax > 0)
-               {
-                  while(transports < 0 || transports > transportsMax)
-                  {
-                     System.out.println("How many transports will be produced in Sea Zone 20? (max " + transportsMax + ")");
-                     transports = input.nextInt();
-                  }
-               }
-               if(battleships < 0)
-                  battleships = 0;
-               if(cruisers < 0)
-                  cruisers = 0;
-               if(submarines < 0)
-                  submarines = 0;
-               if(transports < 0)
-                  transports = 0;
-               SZ8.addTroops(curr, BATTLESHIP, battleships);
-               SZ8.addTroops(curr, CRUISER, cruisers);
-               SZ8.addTroops(curr, SUBMARINE, submarines);
-               SZ8.addTroops(curr, TRANSPORT, transports);
-               System.out.println(battleships + " battleships, " + cruisers + " cruisers, " + submarines + " submarines, and " + transports + " transports produced in Sea Zone 20.");
                
-               SZ9.addTroops(curr, BATTLESHIP, producedShips.getShip(BATTLESHIP) - battleships);
-               SZ9.addTroops(curr, CRUISER, producedShips.getShip(CRUISER) - cruisers);
-               SZ9.addTroops(curr, SUBMARINE, producedShips.getShip(SUBMARINE) - submarines);
-               SZ9.addTroops(curr, TRANSPORT, producedShips.getShip(TRANSPORT) - transports);
-               System.out.println((producedShips.getShip(BATTLESHIP) - battleships) + " battleships, " + (producedShips.getShip(CRUISER) - cruisers) + " cruisers, " + (producedShips.getShip(SUBMARINE) - submarines) + " submarines, and " + (producedShips.getShip(TRANSPORT) - transports) + " transports produced in Sea Zone 20A.");
+               while(true)
+               {
+                  options = new String[]{"Stop", "Battleship (" + battleshipsMax + " left)", "Cruiser (" + cruisersMax + " left)", "Submarine (" + submarinesMax + " left)", "Transport (" + transportsMax + " left)"};
+                  unit = JOptionPane.showOptionDialog(null, "Choose which ships you want to produce in Sea Zone 20, the rest will be produced in Sea Zone 20A.", "Mobilization Phase", JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, null, options, options[0]);
+                  if(unit < 0 || unit >= options.length)
+                     continue;
+                  if(unit == 0)
+                     break;
+                  if(unit == 1 && battleshipsMax > 0)
+                  {
+                     battleships++;
+                     battleshipsMax--;
+                  }
+                  else if(unit == 2 && cruisersMax > 0)
+                  {
+                     cruisers++;
+                     cruisersMax--;
+                  }
+                  else if(unit == 3 && submarinesMax > 0)
+                  {
+                     submarines++;
+                     submarinesMax--;
+                  }
+                  else if(unit == 4 && transportsMax > 0)
+                  {
+                     transports++;
+                     transportsMax--;
+                  }
+                  else
+                  {
+                     JOptionPane.showMessageDialog(null, "You can't assign any more of that ship to Sea Zone 20. Please try again.", "Mobilization Phase", JOptionPane.ERROR_MESSAGE);
+                  }
+               }
+               
+               SZ20.addTroops(curr, BATTLESHIP, battleships);
+               SZ20.addTroops(curr, CRUISER, cruisers);
+               SZ20.addTroops(curr, SUBMARINE, submarines);
+               SZ20.addTroops(curr, TRANSPORT, transports);
+               JOptionPane.showMessageDialog(null, battleships + " battleships, " + cruisers + " cruisers, " + submarines + " submarines, and " + transports + " transports produced in Sea Zone 20.", "Mobilization Phase", JOptionPane.INFORMATION_MESSAGE);
+               
+               SZ20A.addTroops(curr, BATTLESHIP, battleshipsMax);
+               SZ20A.addTroops(curr, CRUISER, cruisersMax);
+               SZ20A.addTroops(curr, SUBMARINE, submarinesMax);
+               SZ20A.addTroops(curr, TRANSPORT, transportsMax);
+               JOptionPane.showMessageDialog(null, battleshipsMax + " battleships, " + cruisersMax + " cruisers, " + submarinesMax + " submarines, and " + transportsMax + " transports produced in Sea Zone 20A.", "Mobilization Phase", JOptionPane.INFORMATION_MESSAGE);
             }
             if(curr.equals(ITALY))
             {
@@ -1403,13 +1304,13 @@ public class Driver
                ROM.addTroops(curr, ARTILLERY, producedUnits.getArtillery());
                ROM.addTroops(curr, TANK, producedUnits.getTanks());
                ROM.addTroops(curr, FIGHTER, producedUnits.getFighters());
-               System.out.println(producedUnits.getInfantry() + " infantry, " + producedUnits.getArtillery() + " artillery, " + producedUnits.getTanks() + " tanks, and " + producedUnits.getFighters() + " fighters produced in Rome.");
+               JOptionPane.showMessageDialog(null, producedUnits.getInfantry() + " infantry, " + producedUnits.getArtillery() + " artillery, " + producedUnits.getTanks() + " tanks, and " + producedUnits.getFighters() + " fighters produced in Rome.", "Mobilization Phase", JOptionPane.INFORMATION_MESSAGE);
                // SZ17
                SZ17.addTroops(curr, BATTLESHIP, producedShips.getShip(BATTLESHIP));
                SZ17.addTroops(curr, CRUISER, producedShips.getShip(CRUISER));
                SZ17.addTroops(curr, SUBMARINE, producedShips.getShip(SUBMARINE));
                SZ17.addTroops(curr, TRANSPORT, producedShips.getShip(TRANSPORT));
-               System.out.println(producedShips.getShip(BATTLESHIP) + " battleships, " + producedShips.getShip(CRUISER) + " cruisers, " + producedShips.getShip(SUBMARINE) + " submarines, and " + producedShips.getShip(TRANSPORT) + " transports produced in Sea Zone 17.");
+               JOptionPane.showMessageDialog(null, producedShips.getShip(BATTLESHIP) + " battleships, " + producedShips.getShip(CRUISER) + " cruisers, " + producedShips.getShip(SUBMARINE) + " submarines, and " + producedShips.getShip(TRANSPORT) + " transports produced in Sea Zone 17.", "Mobilization Phase", JOptionPane.INFORMATION_MESSAGE);
             }
             if(curr.equals(USA))
             {
@@ -1417,13 +1318,13 @@ public class Driver
                WAS.addTroops(curr, ARTILLERY, producedUnits.getArtillery());
                WAS.addTroops(curr, TANK, producedUnits.getTanks());
                WAS.addTroops(curr, FIGHTER, producedUnits.getFighters());
-               System.out.println(producedUnits.getInfantry() + " infantry, " + producedUnits.getArtillery() + " artillery, " + producedUnits.getTanks() + " tanks, and " + producedUnits.getFighters() + " fighters produced in Washington.");
+               JOptionPane.showMessageDialog(null, producedUnits.getInfantry() + " infantry, " + producedUnits.getArtillery() + " artillery, " + producedUnits.getTanks() + " tanks, and " + producedUnits.getFighters() + " fighters produced in Washington.", "Mobilization Phase", JOptionPane.INFORMATION_MESSAGE);
                // SZ1
                SZ1.addTroops(curr, BATTLESHIP, producedShips.getShip(BATTLESHIP));
                SZ1.addTroops(curr, CRUISER, producedShips.getShip(CRUISER));
                SZ1.addTroops(curr, SUBMARINE, producedShips.getShip(SUBMARINE));
                SZ1.addTroops(curr, TRANSPORT, producedShips.getShip(TRANSPORT));
-               System.out.println(producedShips.getShip(BATTLESHIP) + " battleships, " + producedShips.getShip(CRUISER) + " cruisers, " + producedShips.getShip(SUBMARINE) + " submarines, and " + producedShips.getShip(TRANSPORT) + " transports produced in Sea Zone 1.");
+               JOptionPane.showMessageDialog(null, producedShips.getShip(BATTLESHIP) + " battleships, " + producedShips.getShip(CRUISER) + " cruisers, " + producedShips.getShip(SUBMARINE) + " submarines, and " + producedShips.getShip(TRANSPORT) + " transports produced in Sea Zone 1.", "Mobilization Phase", JOptionPane.INFORMATION_MESSAGE);
             }
             // remove the troops from producedUnits and producedShips
             producedUnits.addTroops(INFANTRY, -1 * producedUnits.getInfantry());
@@ -1435,6 +1336,10 @@ public class Driver
             producedShips.addTroops(CRUISER, -1 * producedShips.getShip(CRUISER));
             producedShips.addTroops(SUBMARINE, -1 * producedShips.getShip(SUBMARINE));
             producedShips.addTroops(TRANSPORT, -1 * producedShips.getShip(TRANSPORT));
+            
+            JOptionPane.showMessageDialog(null, "You may click on a country to view what troops are in it. Click 'Next' when you are ready for the Movement Phase.", "Downtime", JOptionPane.INFORMATION_MESSAGE);
+            continuing = false;
+            while(!continuing){}
             
             // phase 5: collect income
             phase = 5;
@@ -1458,7 +1363,7 @@ public class Driver
             
             if(capitalControlled)
                curr.changeCredits(curr.getProduction());
-            System.out.println("You produced " + curr.getProduction() + " IPCs. You have " + curr.getCredits() + " IPCs total.\n\n");
+            JOptionPane.showMessageDialog(null, "You produced " + curr.getProduction() + " IPCs. You have " + curr.getCredits() + " IPCs total.", "Income Phase", JOptionPane.INFORMATION_MESSAGE);
          } // end of a round (each country takes their turn)
       
             // win conditions
@@ -1472,6 +1377,10 @@ public class Driver
             winner = CENTRAL;
             break;
          }
+         
+         JOptionPane.showMessageDialog(null, "You may click on a country to view what troops are in it. Click 'Next' when you are ready for the Movement Phase.", "Downtime", JOptionPane.INFORMATION_MESSAGE);
+         continuing = false;
+         while(!continuing){}
       }
    }
    
@@ -1480,14 +1389,14 @@ public class Driver
       return phase;
    }
    
-   public static boolean getCountryClicked()
+   public static int getMovementPhase()
    {
-      return countryClicked;
+      return movementPhase;
    }
    
-   public static void setCountryClicked(boolean b)
+   public static void setMovementPhase(int i)
    {
-      countryClicked = b;
+      movementPhase = i;
    }
    
    // GARBAGE COLLECTION
@@ -1527,5 +1436,41 @@ public class Driver
             return board[k];
       }
       return new Territory();
+   }
+   
+   public static void canContinue()
+   {
+      continuing = true;
+   }
+   
+   public static int msg(Object message, int messageType, int optionType, Icon icon, Object[] options, String title)
+   // Object message, int messageType, int optionType, Icon icon, Object[] options
+   {
+      JOptionPane pane = new JOptionPane(message, messageType, optionType, icon, options);
+      //pane.set.Xxxx(...); // Configure
+      JDialog dialog = pane.createDialog(null, title);
+      
+      dialog.setModal(false);
+      dialog.show();
+      String selectedValue = "uninitializedValue";
+      while(selectedValue.equals("uninitializedValue")) // waits until an option is clicked
+      {
+         System.out.println("test");
+         selectedValue = pane.getValue().toString();
+      }
+      System.out.println("outside");
+      
+      //If there is not an array of option buttons:
+      if(options == null)
+      {
+         return -1;
+      }
+      //If there is an array of option buttons:
+      for(int counter = 0; counter < options.length; counter++)
+      {
+         if(options[counter].equals(selectedValue))
+            return counter;
+      }
+      return -1;
    }
 }
